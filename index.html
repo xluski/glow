@@ -1,0 +1,275 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0d0b14">
+<title>Glow</title>
+<style>
+:root{--bg:#0d0b14;--panel:#181426;--line:#2b2440;--text:#f5f1ff;--mute:#9388b3;--accent:#8affd6;--ink:#06251b;--glow:#ff2a2a;--s:1;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px)}
+:root.light{--bg:#f5f2fb;--panel:#fff;--line:#ddd4f0;--text:#1d1830;--mute:#6b6088;--accent:#12a77a;--ink:#fff}
+*{box-sizing:inherit;-webkit-tap-highlight-color:transparent}
+body{margin:0;background:var(--bg);color:var(--text);font:16px/1.4 ui-rounded,"SF Pro Rounded",system-ui,-apple-system,sans-serif;overflow-x:hidden}
+body::before{content:"";position:fixed;inset:-20%;z-index:-1;background:radial-gradient(60% 45% at 50% 30%,color-mix(in srgb,var(--glow) 40%,transparent),transparent 70%);opacity:var(--s);transition:opacity .3s}
+main{max-width:430px;margin:0 auto;padding:12px 18px calc(96px + env(safe-area-inset-bottom,0px))}
+header{display:flex;align-items:center;justify-content:space-between}
+h1{font-size:22px;margin:0;font-weight:800;letter-spacing:-.3px}
+button,select,input[type=text]{font:inherit;color:var(--text);background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:10px 14px}
+button:active{transform:scale(.97)}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.pill{display:flex;align-items:center;gap:8px;padding:8px 14px;border-radius:99px}
+.dot{width:9px;height:9px;border-radius:50%;background:#6b6285}
+.pill.ok .dot{background:var(--accent);box-shadow:0 0 8px var(--accent)}
+#msg{color:var(--mute);font-size:14px;margin:8px 2px 0;min-height:20px}
+#msg.err{color:#ff8e8e}
+.tab{display:none}.tab.on{display:block}
+.stage{position:relative;width:min(78vw,320px);aspect-ratio:1;margin:16px auto 8px}
+#wheel{position:absolute;inset:0;border-radius:50%;touch-action:none;cursor:pointer;background:conic-gradient(from 0deg,#f00,#ff0,#0f0,#0ff,#00f,#f0f,#f00);-webkit-mask:radial-gradient(circle,transparent 66%,#000 67%);mask:radial-gradient(circle,transparent 66%,#000 67%)}
+#knob{position:absolute;width:28px;height:28px;margin:-14px 0 0 -14px;border-radius:50%;border:3px solid #fff;background:var(--glow);box-shadow:0 2px 10px #0008;pointer-events:none}
+#orb{position:absolute;inset:22%;border-radius:50%;border:0;padding:0;background:radial-gradient(circle at 35% 30%,color-mix(in srgb,var(--glow) 70%,#fff),var(--glow) 60%);box-shadow:0 0 70px 20px color-mix(in srgb,var(--glow) 50%,transparent);font-weight:800;color:#0008;transition:opacity .25s,box-shadow .25s;animation:br 5s ease-in-out infinite}
+#orb.off{opacity:.15;box-shadow:none;animation:none}
+@keyframes br{50%{transform:scale(1.035)}}
+.row{display:flex;align-items:center;gap:12px;margin:12px 0}
+.row label{color:var(--mute);font-size:14px;min-width:84px}
+input[type=range]{flex:1;height:32px;accent-color:var(--accent)}
+h2{font-size:15px;color:var(--mute);font-weight:600;margin:20px 0 8px}
+.sw{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:8px}
+.sw button{width:44px;height:44px;border-radius:14px;padding:0;border:2px solid #fff3}
+.hint{color:var(--mute);font-size:13px}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.card{height:74px;border-radius:16px;border:1px solid #fff3;text-align:left;font-weight:700;display:flex;align-items:flex-end;padding:10px;color:#fff;text-shadow:0 1px 6px #000a}
+.act{outline:3px solid var(--accent);outline-offset:2px}
+.chips{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:8px}
+.chips button{padding:8px 13px;font-size:14px}
+.meter{height:14px;border-radius:9px;background:var(--panel);overflow:hidden;margin:14px 0}
+#lvl{height:100%;width:0;background:linear-gradient(90deg,var(--accent),var(--glow));transition:width .06s}
+.big{width:100%;padding:15px;font-weight:700;font-size:17px}
+.pri{background:var(--accent);color:var(--ink);border:0;font-weight:800}
+#left{font-size:42px;font-weight:800;text-align:center;margin:8px 0;font-variant-numeric:tabular-nums}
+details{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:12px 14px;margin:10px 0}
+summary{font-weight:700;cursor:pointer}
+details[open] summary{margin-bottom:10px}
+canvas{width:100%;border-radius:12px;touch-action:none;margin-top:8px}
+input[type=text]{width:100%}
+nav{position:fixed;left:0;right:0;bottom:0;display:flex;justify-content:center;gap:6px;padding:10px 12px calc(10px + env(safe-area-inset-bottom,0px));background:color-mix(in srgb,var(--bg) 82%,transparent);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);border-top:1px solid var(--line)}
+nav button{flex:1;max-width:100px;border:0;background:none;color:var(--mute);font-size:13px;padding:8px 4px}
+nav button[aria-selected=true]{color:var(--text);background:var(--panel)}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<main>
+<header><h1>Glow</h1><button id="connect" class="pill"><span class="dot"></span><span id="cname">Connect</span></button></header>
+<p id="msg" role="status">Tap Connect, then pick your lights.</p>
+
+<section id="t-color" class="tab on">
+  <div class="stage"><div id="wheel" tabindex="0" role="slider" aria-label="Color hue" aria-valuemin="0" aria-valuemax="359"></div><div id="knob"></div><button id="orb" aria-label="Power">On</button></div>
+  <div class="row"><label for="bri">Brightness</label><input id="bri" type="range" min="2" max="100" value="100"></div>
+  <div class="row"><label for="sat">Saturation</label><input id="sat" type="range" min="0" max="100" value="100"></div>
+  <div class="row"><label for="kel">White temp</label><input id="kel" type="range" min="2000" max="6500" value="4000"></div>
+  <div class="chips"><button id="rand">Surprise me</button><button id="save">Save color</button></div>
+  <details><summary>Presets and whites</summary><div class="sw" id="presets"></div></details>
+  <details><summary>Saved and recent</summary><p class="hint">Saved (hold to delete)</p><div class="sw" id="saved"></div><p class="hint">Recent</p><div class="sw" id="recent"></div></details>
+  <details><summary>Pick from a photo</summary>
+    <input id="photo" type="file" accept="image/*"><canvas id="cv" hidden></canvas>
+    <p class="hint">Tap anywhere on the photo to match that color.</p>
+    <button id="pscene" class="big" hidden>Make a scene from this photo</button></details>
+  <details><summary>Hex code</summary><div class="row"><input id="hexin" type="text" placeholder="#ff8800" maxlength="7" autocapitalize="off"><button id="hexgo">Set</button></div></details>
+</section>
+
+<section id="t-scenes" class="tab">
+  <h2>Scenes</h2><div class="grid" id="scenes"></div>
+  <div class="row"><label for="spd">Speed</label><input id="spd" type="range" min="1" max="100" value="50"></div>
+  <h2>My scenes <span class="hint">(hold to delete)</span></h2><div class="grid" id="mine"></div>
+  <details><summary>Build a scene</summary>
+    <div class="sw" id="draft"></div>
+    <div class="chips"><button id="addc">Add current color</button><button id="clrd">Clear</button></div>
+    <input id="sname" type="text" placeholder="Scene name" maxlength="20">
+    <div class="row"><button id="ssave" class="pri big">Save scene</button></div></details>
+  <h2>Built-in light effects</h2><div class="chips" id="hw"></div>
+  <p class="hint">Scenes run from this page, so keep it open. Built-in effects run on the lights themselves.</p>
+</section>
+
+<section id="t-sound" class="tab">
+  <h2>React to music</h2>
+  <p class="hint">Play music out loud and the lights follow it through your microphone. Works with any app.</p>
+  <div class="meter"><div id="lvl"></div></div>
+  <button id="mic" class="big pri">Start listening</button>
+  <h2>Style</h2>
+  <div class="chips" id="smodes"><button data-s="pulse" class="act">Beat pulse</button><button data-s="spectrum">Spectrum</button><button data-s="calm">Calm glow</button></div>
+  <div class="row"><label for="sens">Sensitivity</label><input id="sens" type="range" min="1" max="100" value="60"></div>
+</section>
+
+<section id="t-more" class="tab">
+  <h2>Sleep timer</h2>
+  <div id="left">Off</div>
+  <div class="chips" style="justify-content:center"><button data-m="15">15 min</button><button data-m="30">30 min</button><button data-m="60">1 hr</button><button data-m="120">2 hr</button><button id="cancel">Cancel</button></div>
+  <h2>Sunrise and fade out</h2>
+  <div class="chips"><button data-sr="10">Sunrise 10 min</button><button data-sr="20">Sunrise 20 min</button><button data-sr="30">Sunrise 30 min</button><button data-fo="10">Fade out 10 min</button><button data-fo="30">Fade out 30 min</button></div>
+  <p class="hint">Timers and fades need this page to stay open.</p>
+  <h2>App</h2>
+  <div class="chips"><button id="theme">Switch light or dark</button></div>
+  <details><summary>Troubleshooting</summary>
+    <p class="hint">Close the HappyLighting app first, since the lights only talk to one app at a time. Your QHM lights use the Triones-style controller. If nothing responds, try the other type:</p>
+    <select id="proto" aria-label="Controller type"><option value="triones">HappyLighting / Triones / QHM</option><option value="elk">ELK-BLEDOM</option></select></details>
+</section>
+</main>
+<nav role="tablist">
+  <button role="tab" data-t="color" aria-selected="true">Color</button>
+  <button role="tab" data-t="scenes" aria-selected="false">Scenes</button>
+  <button role="tab" data-t="sound" aria-selected="false">Sound</button>
+  <button role="tab" data-t="more" aria-selected="false">More</button>
+</nav>
+
+<script>
+const $=id=>document.getElementById(id),B=s=>`0000${s}-0000-1000-8000-00805f9b34fb`;
+const P={triones:{chars:[[B("ffd5"),B("ffd9")],[B("ffe5"),B("ffe9")]],color:(r,g,b)=>[0x56,r,g,b,0,0xF0,0xAA],power:o=>o?[0xCC,0x23,0x33]:[0xCC,0x24,0x33],mode:(m,s)=>[0xBB,m,s,0x44]},
+ elk:{chars:[[B("fff0"),B("fff3")]],color:(r,g,b)=>[0x7E,7,5,3,r,g,b,0x10,0xEF],power:o=>o?[0x7E,0,4,0xF0,0,1,0xFF,0,0xEF]:[0x7E,0,4,0,0,0,0xFF,0,0xEF],mode:null}};
+const pr=()=>P[$("proto").value],R=document.documentElement;
+let chr=null,on=true,hue=0,sat=1,bri=100,fx=null,hwMode=null,pend=null,busy=false;
+const msg=(t,e)=>{$("msg").textContent=t;$("msg").className=e?"err":""};
+const store=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}},load=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))||d}catch(e){return d}};
+const buzz=()=>navigator.vibrate&&navigator.vibrate(8);
+
+async function send(b){
+  if(!chr)return;pend=new Uint8Array(b);if(busy)return;busy=true;
+  while(pend){const p=pend;pend=null;
+    try{chr.writeValueWithoutResponse?await chr.writeValueWithoutResponse(p):await chr.writeValue(p)}
+    catch(e){msg("Lost the connection. Tap Connect to retry.",true);conn(false);chr=null;break}
+    await new Promise(r=>setTimeout(r,35))}
+  busy=false}
+const conn=(ok,n)=>{$("connect").classList.toggle("ok",ok);$("cname").textContent=ok?(n||"Connected"):"Connect"};
+
+async function link(dev){
+  msg("Connecting to "+(dev.name||"device")+"…");
+  const sv=await dev.gatt.connect();chr=null;
+  for(const[s,c]of pr().chars){try{chr=await(await sv.getPrimaryService(s)).getCharacteristic(c);break}catch(e){}}
+  if(!chr){msg("Connected to "+dev.name+" but found no control channel. Try the other controller type under More.",true);return}
+  dev.addEventListener("gattserverdisconnected",()=>{chr=null;conn(false);msg("Disconnected. Tap Connect to retry.",true)});
+  conn(true,dev.name);msg("Connected. Move the wheel to try it.");out(base(),true)}
+async function connect(){
+  if(!navigator.bluetooth){msg("This browser can’t use Bluetooth. On iPhone, open this page in Bluefy.",true);return}
+  try{link(await navigator.bluetooth.requestDevice({acceptAllDevices:true,optionalServices:[...P.triones.chars,...P.elk.chars].map(c=>c[0])}))}
+  catch(e){msg(e.name==="NotFoundError"?"No device selected.":"Couldn’t connect: "+e.message,true)}}
+$("connect").onclick=connect;
+(async()=>{try{if(navigator.bluetooth&&navigator.bluetooth.getDevices){const d=await navigator.bluetooth.getDevices();if(d[0])await link(d[0])}}catch(e){}})();
+
+function hsv(h,s,v){const f=n=>{const k=(n+h/60)%6;return Math.round(255*v*(1-s*Math.max(0,Math.min(k,4-k,1))))};return[f(5),f(3),f(1)]}
+const hex=c=>"#"+c.map(v=>Math.round(v).toString(16).padStart(2,"0")).join(""),unhex=h=>[1,3,5].map(i=>parseInt(h.slice(i,i+2),16));
+const toHue=c=>{const[r,g,b]=c.map(v=>v/255),m=Math.max(r,g,b),d=m-Math.min(r,g,b);if(!d)return hue;const h=m===r?((g-b)/d)%6:m===g?(b-r)/d+2:(r-g)/d+4;return(h*60+360)%360};
+const sOf=c=>{const m=Math.max(...c);return m?1-Math.min(...c)/m:0};
+const kelvin=k=>{const t=k/100,cl=v=>Math.max(0,Math.min(255,v));return[cl(t<=66?255:329.7*(t-60)**-0.1332),cl(t<=66?99.47*Math.log(t)-161.1:288.1*(t-60)**-0.0755),cl(t>=66?255:t<=19?0:138.5*Math.log(t-10)-305)].map(Math.round)};
+const base=()=>hsv(hue,sat,1);
+
+function show(c){R.style.setProperty("--glow",hex(c));R.style.setProperty("--s",on?.35+.65*bri/100:0);$("orb").classList.toggle("off",!on);$("orb").textContent=on?"On":"Off"}
+function out(c,f){show(c);if(on||f)send(pr().color(...c.map(v=>Math.round(v*bri/100))))}
+function knob(){const r=$("wheel").getBoundingClientRect(),a=hue*Math.PI/180,d=r.width*.415;$("knob").style.left=r.width/2+Math.sin(a)*d+"px";$("knob").style.top=r.height/2-Math.cos(a)*d+"px";$("sat").style.accentColor=hex(hsv(hue,1,1))}
+function stop(){fx=null;hwMode=null;document.querySelectorAll(".card.act,#hw .act").forEach(e=>e.classList.remove("act"))}
+function wake(){if(!on){on=true;send(pr().power(true))}}
+function pick(c,h,s){stop();wake();hue=h??toHue(c);sat=s??1;$("sat").value=Math.round(sat*100);knob();out(base());remember()}
+const pickRgb=c=>pick(c,toHue(c),sOf(c));
+function remember(){const r=load("glow-recent",[]),h=hex(base());store("glow-recent",[h,...r.filter(x=>x!==h)].slice(0,8));renderRecent()}
+
+let drag=false;
+function wm(e){const r=$("wheel").getBoundingClientRect();hue=(Math.atan2(e.clientX-(r.left+r.width/2),-(e.clientY-(r.top+r.height/2)))*180/Math.PI+360)%360;stop();wake();knob();out(base())}
+$("wheel").onpointerdown=e=>{drag=true;$("wheel").setPointerCapture(e.pointerId);wm(e)};
+$("wheel").onpointermove=e=>{if(drag)wm(e)};
+$("wheel").onpointerup=()=>{drag=false;remember()};
+$("wheel").onkeydown=e=>{const d=/Right|Up/.test(e.key)?5:/Left|Down/.test(e.key)?-5:0;if(d){hue=(hue+d+360)%360;stop();knob();out(base());e.preventDefault()}};
+addEventListener("resize",knob);
+$("bri").oninput=e=>{bri=+e.target.value;wake();if(!fx)out(base())};
+$("sat").oninput=e=>{sat=e.target.value/100;stop();wake();out(base())};
+$("kel").oninput=e=>pickRgb(kelvin(+e.target.value));
+$("orb").onclick=()=>{buzz();on=!on;show(base());send(pr().power(on));if(on)setTimeout(()=>{if(!fx)out(base(),true)},150)};
+$("rand").onclick=()=>{buzz();pick(null,Math.random()*360,.55+Math.random()*.45)};
+$("hexgo").onclick=()=>{const v=$("hexin").value.trim();if(/^#?[0-9a-f]{6}$/i.test(v))pickRgb(unhex(v[0]==="#"?v:"#"+v));else msg("Enter a color like #ff8800.",true)};
+
+const mk=(box,h,label,fn)=>{const b=document.createElement("button");b.style.background=h;b.setAttribute("aria-label",label);b.onclick=()=>{buzz();fn()};$(box).appendChild(b);return b};
+["#ff0000","#00ff00","#0000ff","#ffff00","#ff00ff","#00ffff","#ff7a00","#8a2bff","#ff8a1e","#ffc58a","#fff1de","#cfe3ff"].forEach(h=>mk("presets",h,"Color "+h,()=>pickRgb(unhex(h))));
+function renderSaved(){const l=load("glow-saved",[]);$("saved").innerHTML="";if(!l.length)$("saved").innerHTML='<span class="hint">Nothing saved yet.</span>';
+  l.forEach((h,i)=>{const b=mk("saved",h,"Saved "+h,()=>pickRgb(unhex(h)));let t;b.onpointerdown=()=>{t=setTimeout(()=>{l.splice(i,1);store("glow-saved",l);renderSaved()},700)};b.onpointerup=b.onpointerleave=()=>clearTimeout(t)})}
+function renderRecent(){$("recent").innerHTML="";load("glow-recent",[]).forEach(h=>mk("recent",h,"Recent "+h,()=>pickRgb(unhex(h))))}
+$("save").onclick=()=>{const l=load("glow-saved",[]),h=hex(base());if(!l.includes(h))l.push(h);store("glow-saved",l.slice(-12));renderSaved();msg("Color saved.")};
+
+// photo
+const cv=$("cv");
+$("photo").onchange=e=>{const f=e.target.files[0];if(!f)return;const im=new Image();im.onload=()=>{const w=Math.min(360,im.width);cv.width=w;cv.height=im.height*w/im.width;cv.getContext("2d",{willReadFrequently:true}).drawImage(im,0,0,cv.width,cv.height);cv.hidden=false;$("pscene").hidden=false};im.src=URL.createObjectURL(f)};
+cv.onpointerdown=e=>{const r=cv.getBoundingClientRect(),d=cv.getContext("2d").getImageData((e.clientX-r.left)*cv.width/r.width|0,(e.clientY-r.top)*cv.height/r.height|0,1,1).data;pickRgb([d[0],d[1],d[2]])};
+$("pscene").onclick=()=>{const c=cv.getContext("2d"),m={};
+  for(let i=0;i<700;i++){const d=c.getImageData(Math.random()*cv.width|0,Math.random()*cv.height|0,1,1).data;if(Math.max(d[0],d[1],d[2])<70)continue;const k=[d[0]>>5,d[1]>>5,d[2]>>5].join();const o=m[k]=m[k]||{n:0,c:[0,0,0]};o.n++;for(let j=0;j<3;j++)o.c[j]+=d[j]}
+  const cols=[];for(const x of Object.values(m).sort((a,b)=>b.n-a.n).map(o=>o.c.map(v=>v/o.n))){if(cols.every(y=>Math.abs(toHue(x)-toHue(y))>25))cols.push(x);if(cols.length===5)break}
+  if(cols.length<2){msg("That photo doesn’t have enough color variety.",true);return}
+  const l=load("glow-scenes",[]);l.push({n:"Photo scene",c:cols.map(hex)});store("glow-scenes",l.slice(-12));renderMine();msg("Saved to My scenes on the Scenes tab.")};
+
+// scenes
+const rate=()=>.3+$("spd").value/100*2.2;
+const xf=(cols,t)=>{const n=cols.length;if(n===1)return cols[0];const p=(t*rate()*.5)%n,i=p|0,k=p-i,a=cols[i],b=cols[(i+1)%n],s=k*k*(3-2*k);return a.map((v,j)=>v+(b[j]-v)*s)};
+const SC={
+"Breathe":["#3a1c71,#d76d77",t=>{const v=.12+.88*(.5+.5*Math.sin(t*rate()*1.6));return base().map(x=>x*v)}],
+"Rainbow flow":["#f00,#ff0,#0f0,#0ff,#00f,#f0f",t=>hsv(t*40*rate()%360,1,1)],
+"Candle":["#ff6a00,#ffcc33",t=>{const n=.6+.2*Math.sin(t*7.1)+.12*Math.sin(t*13.7+1)+.08*Math.sin(t*23);return[255*n,95*n,12*n]}],
+"Fire":["#ff2d00,#ff9d00",t=>{const n=.5+.3*Math.sin(t*9)+.2*Math.sin(t*17+2)*Math.sin(t*3);return[255*n,70*n*n,4]}],
+"Aurora":["#00c9a7,#845ec2",t=>hsv(165+110*(.5+.5*Math.sin(t*.35*rate())),.85,.6+.4*Math.sin(t*.8*rate()+1)**2)],
+"Ocean":["#0072ff,#00e5d4",t=>hsv(185+35*Math.sin(t*.5*rate()),.95,.55+.45*(.5+.5*Math.sin(t*1.1*rate())))],
+"Sunset":["#ff512f,#dd2476",t=>hsv(8+(.5+.5*Math.sin(t*.25*rate()))*310,.95,.9)],
+"Lava lamp":["#ff0844,#ffb199",t=>hsv((350+50*Math.sin(t*.3*rate())+20*Math.sin(t*.7*rate()))%360,1,.6+.4*Math.sin(t*.5*rate())**2)],
+"Heartbeat":["#8b0000,#ff1744",t=>{const p=t*rate()*.8%1,v=Math.max(Math.exp(-(((p-.08)/.04)**2)),.8*Math.exp(-(((p-.28)/.05)**2)));return[255*(.08+.92*v),0,8*v]}],
+"Calm":["#4b79a1,#283e51",t=>hsv(200+30*Math.sin(t*.2*rate()),.6,.55+.2*Math.sin(t*.4*rate()))],
+"Romance":["#ff0844,#7b2ff7",t=>hsv(335+15*Math.sin(t*.3*rate()),.9,.35+.35*(.5+.5*Math.sin(t*.9*rate())))],
+"Focus":["#d4e4ff,#ffffff",()=>kelvin(5600)],
+"Party":["#f0f,#0ff,#ff0",t=>hsv(Math.floor(t*rate()*1.6)*67%360,1,1)]};
+function run(f,el,extra){stop();wake();fx={f,t0:performance.now(),...extra};if(el)el.classList.add("act")}
+Object.entries(SC).forEach(([n,[g,f]])=>{const b=document.createElement("button");b.className="card";b.style.background=`linear-gradient(135deg,${g})`;b.textContent=n;b.onclick=()=>{buzz();run(f,b)};$("scenes").appendChild(b)});
+function renderMine(){const l=load("glow-scenes",[]);$("mine").innerHTML="";if(!l.length){$("mine").innerHTML='<span class="hint">Build one below, or make one from a photo.</span>';return}
+  l.forEach((s,i)=>{const b=document.createElement("button");b.className="card";b.style.background=`linear-gradient(135deg,${s.c.join(",")})`;b.textContent=s.n;const cols=s.c.map(unhex);
+    b.onclick=()=>{buzz();run(t=>xf(cols,t),b)};let t;b.onpointerdown=()=>{t=setTimeout(()=>{l.splice(i,1);store("glow-scenes",l);renderMine()},700)};b.onpointerup=b.onpointerleave=()=>clearTimeout(t);$("mine").appendChild(b)})}
+let draft=[];
+function renderDraft(){$("draft").innerHTML="";if(!draft.length)$("draft").innerHTML='<span class="hint">Add 2 to 6 colors.</span>';draft.forEach(h=>mk("draft",h,"Draft "+h,()=>{}))}
+$("addc").onclick=()=>{if(draft.length<6)draft.push(hex(base()));renderDraft()};$("clrd").onclick=()=>{draft=[];renderDraft()};
+$("ssave").onclick=()=>{if(draft.length<2){msg("Add at least 2 colors first.",true);return}const l=load("glow-scenes",[]);l.push({n:$("sname").value.trim()||"My scene",c:draft});store("glow-scenes",l.slice(-12));draft=[];$("sname").value="";renderDraft();renderMine();msg("Scene saved.")};
+[["Color fade",0x25],["Red fade",0x26],["Green fade",0x27],["Blue fade",0x28],["Color jump",0x38]].forEach(([n,m])=>{const b=document.createElement("button");b.textContent=n;
+  b.onclick=()=>{if(!pr().mode){msg("Built-in effects aren’t set up for this controller type.",true);return}stop();wake();hwMode=m;b.classList.add("act");send(pr().mode(m,hs()))};$("hw").appendChild(b)});
+const hs=()=>Math.max(1,32-Math.round($("spd").value*.31));
+$("spd").oninput=()=>{if(hwMode&&pr().mode)send(pr().mode(hwMode,hs()))};
+
+// sound
+let ctx,an,dat,lvl=0,last=0,mic=false,smode="pulse";
+document.querySelectorAll("#smodes button").forEach(b=>b.onclick=()=>{smode=b.dataset.s;document.querySelectorAll("#smodes button").forEach(x=>x.classList.toggle("act",x===b))});
+$("mic").onclick=async()=>{
+  if(mic){mic=false;stop();$("mic").textContent="Start listening";$("lvl").style.width="0";return}
+  try{const st=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:false,noiseSuppression:false,autoGainControl:false}});
+    ctx=ctx||new(window.AudioContext||window.webkitAudioContext)();if(ctx.state==="suspended")await ctx.resume();
+    an=ctx.createAnalyser();an.fftSize=256;an.smoothingTimeConstant=.4;ctx.createMediaStreamSource(st).connect(an);dat=new Uint8Array(an.frequencyBinCount);
+    mic=true;stop();wake();$("mic").textContent="Stop listening";fx={sound:true}}
+  catch(e){msg("Couldn’t use the microphone. Allow access in your browser settings.",true)}};
+const band=(a,b)=>{let s=0;for(let i=a;i<b;i++)s+=dat[i];return s/(b-a)/255};
+function sound(){an.getByteFrequencyData(dat);const g=.6+$("sens").value/40,raw=Math.min(1,band(1,9)*g);
+  const beat=raw>lvl*1.3&&raw>.4&&performance.now()-last>180;lvl=raw>lvl?raw:lvl*.82+raw*.18;$("lvl").style.width=Math.round(lvl*100)+"%";
+  if(smode==="spectrum")return[Math.min(255,band(1,6)*g*300),Math.min(255,band(6,24)*g*420),Math.min(255,band(24,100)*g*900)];
+  if(smode==="calm"){hue=(hue+.4)%360;return hsv(hue,sat,.25+.6*lvl)}
+  if(beat){hue=(hue+47)%360;last=performance.now();knob()}
+  return hsv(hue,sat,.18+.82*lvl)}
+
+// loop
+setInterval(()=>{if(!fx||!on)return;const t=(performance.now()-fx.t0)/1000;
+  if(fx.dur&&t>=fx.dur){const d=fx.done;if(!fx.hold)fx=null;d&&d();if(!fx)return}
+  const c=fx.sound?sound():fx.f(Math.min(t,fx.dur||1e9));out(c.map(v=>Math.max(0,Math.min(255,Math.round(v)))))},70);
+
+// timers
+let endAt=0;
+function tick(){if(!endAt){$("left").textContent="Off";return}const s=Math.max(0,Math.round((endAt-Date.now())/1000));$("left").textContent=`${Math.floor(s/60)}:${String(s%60).padStart(2,"0")}`;if(!s)off()}
+function off(){endAt=0;stop();on=false;show(base());send(pr().power(false));$("left").textContent="Off"}
+setInterval(tick,500);
+document.querySelectorAll("[data-m]").forEach(b=>b.onclick=()=>{endAt=Date.now()+b.dataset.m*6e4;tick()});
+$("cancel").onclick=()=>{endAt=0;tick()};
+const SUN=[[30,0,0],[255,60,0],[255,150,50],[255,225,180]];
+document.querySelectorAll("[data-sr]").forEach(b=>b.onclick=()=>{const d=b.dataset.sr*60;run(t=>{const k=Math.min(1,t/d)*3,i=Math.min(2,k|0),f=k-i;return SUN[i].map((v,j)=>v+(SUN[i+1][j]-v)*f)},null,{dur:d,hold:true});bri=100;$("bri").value=100;msg("Sunrise started.")});
+document.querySelectorAll("[data-fo]").forEach(b=>b.onclick=()=>{const d=b.dataset.fo*60,c=on&&!fx?base():[255,140,40];run(t=>c.map(v=>v*(1-t/d)),null,{dur:d,done:off});msg("Fading out.")});
+$("theme").onclick=()=>{R.classList.toggle("light");store("glow-theme",R.classList.contains("light"))};
+if(load("glow-theme",false))R.classList.add("light");
+
+document.querySelectorAll("nav button").forEach(b=>b.onclick=()=>{document.querySelectorAll("nav button").forEach(x=>x.setAttribute("aria-selected",x===b));document.querySelectorAll(".tab").forEach(t=>t.classList.toggle("on",t.id==="t-"+b.dataset.t));knob()});
+renderSaved();renderRecent();renderMine();renderDraft();show(base());knob();
+</script>
+</body>
+</html>
